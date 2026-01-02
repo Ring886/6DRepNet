@@ -59,9 +59,13 @@ if __name__ == '__main__':
     if (gpu < 0):
         device = torch.device('cpu')
     else:
-        device = torch.device('cuda:%d' % gpu)
+        # device = torch.device('cuda:%d' % gpu)
+        # 适用 M 芯片
+        device = torch.device("mps")
+        print("Using Mac MPS (GPU) acceleration!")
     cam = args.cam_id
     snapshot_path = args.snapshot
+    print('snapshot_path======', snapshot_path)
     model = SixDRepNet(backbone_name='RepVGG-B1g2',
                        backbone_file='',
                        deploy=True,
@@ -70,6 +74,7 @@ if __name__ == '__main__':
     print('Loading data.')
 
     detector = RetinaFace(gpu_id=gpu)
+    # detector = RetinaFace(gpu_id=-1)
 
     # Load snapshot
     saved_state_dict = torch.load(os.path.join(

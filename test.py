@@ -6,7 +6,7 @@ import cv2
 # Weights are automatically downloaded
 model = SixDRepNet()
 
-img = cv2.imread('/path/to/image.jpg')
+img = cv2.imread('./sixdrepnet/snooker.jpg')
 
 pitch, yaw, roll = model.predict(img)
 

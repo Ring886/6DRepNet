@@ -118,10 +118,14 @@ def normalize_vector(v):
     batch = v.shape[0]
     v_mag = torch.sqrt(v.pow(2).sum(1))# batch
     gpu = v_mag.get_device()
+    # print('gpu====', gpu)
     if gpu < 0:
         eps = torch.autograd.Variable(torch.FloatTensor([1e-8])).to(torch.device('cpu'))
     else:
-        eps = torch.autograd.Variable(torch.FloatTensor([1e-8])).to(torch.device('cuda:%d' % gpu))
+        # eps = torch.autograd.Variable(torch.FloatTensor([1e-8])).to(torch.device('cuda:%d' % gpu))
+        # 修改后：自动跟随输入数据的设备（无论是 CPU、MPS 还是 CUDA）
+        print('v.device===', v.device)
+        eps = torch.autograd.Variable(torch.FloatTensor([1e-8])).to(v.device)
     v_mag = torch.max(v_mag, eps)
     v_mag = v_mag.view(batch,1).expand(batch,v.shape[1])
     v = v/v_mag
@@ -181,7 +185,9 @@ def compute_euler_angles_from_rotation_matrices(rotation_matrices):
     if gpu < 0:
         out_euler = torch.autograd.Variable(torch.zeros(batch,3)).to(torch.device('cpu'))
     else:
-        out_euler = torch.autograd.Variable(torch.zeros(batch,3)).to(torch.device('cuda:%d' % gpu))
+        # out_euler = torch.autograd.Variable(torch.zeros(batch,3)).to(torch.device('cuda:%d' % gpu))
+        # 修改后：跟随输入数据的设备
+        out_euler = torch.autograd.Variable(torch.zeros(batch,3)).to(rotation_matrices.device)
     out_euler[:,0] = x*(1-singular)+xs*singular
     out_euler[:,1] = y*(1-singular)+ys*singular
     out_euler[:,2] = z*(1-singular)+zs*singular

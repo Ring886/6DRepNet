@@ -1,6 +1,10 @@
 from math import cos, sin
 
 import torch
+# --- 新增代码开始 ---
+# 强制 PyTorch 使用电脑的所有物理核心
+# torch.set_num_threads(8)
+# --- 新增代码结束 ---
 from torch.hub import load_state_dict_from_url
 from torchvision import transforms
 import cv2
